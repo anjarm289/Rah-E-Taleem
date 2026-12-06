@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login | Rah-e-Taleem</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #eef4f8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 430px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px #0002
+        }
+
+        h2 {
+            text-align: center;
+            color: #075985
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0
+        }
+
+        .tabs button {
+            flex: 1;
+            padding: 12px;
+            border: 0;
+            background: #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold
+        }
+
+        .tabs button.active {
+            background: #075985;
+            color: white
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 9px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px
+        }
+
+        .submit {
+            width: 100%;
+            padding: 13px;
+            background: #0f766e;
+            color: white;
+            border: 0;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px
+        }
+
+        .message {
+            text-align: center;
+            color: #0f766e;
+            font-size: 14px;
+            min-height: 20px
+        }
+
+        .back {
+            text-align: center;
+            margin-top: 20px
+        }
+
+        a {
+            color: #075985
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Rah-e-Taleem</h2>
+        <p style="text-align:center;color:#64748b">Student Admission Portal</p>
+
+        <div class="tabs">
+            <button id="registerTab" class="active" onclick="showForm('register')">Register</button>
+            <button id="loginTab" onclick="showForm('login')">Login</button>
+        </div>
+
+        <form id="registerForm">
+            <h3>Create Student Account</h3>
+            <input type="text" id="regName" placeholder="Full Name" required>
+            <input type="email" id="regEmail" placeholder="Email Address" required>
+            <input type="password" id="regPassword" placeholder="Password (minimum 6 characters)" minlength="6"
+                required>
+            <button class="submit" type="submit">Register Now</button>
+        </form>
+
+        <form id="loginForm" style="display:none">
+            <h3>Student Login</h3>
+            <input type="email" id="loginEmail" placeholder="Email Address" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button class="submit" type="submit">Login</button>
+        </form>
+
+        <p class="message" id="message"></p>
+
+        <div class="back">
+            <a href="Home.html">← Back to Home</a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from
+            "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+
+        import {
+            getAuth,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCdvAj7yN7c6V8dyxHjkeJd2IROaNWF0-Q",
+            authDomain: "rah-e-taleem-addmission-49ac0.firebaseapp.com",
+            databaseURL: "https://rah-e-taleem-addmission-49ac0-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "rah-e-taleem-addmission-49ac0",
+            storageBucket: "rah-e-taleem-addmission-49ac0.firebasestorage.app",
+            messagingSenderId: "908658329257",
+            appId: "1:908658329257:web:d3efad98eeaa08a8e78bb8",
+            measurementId: "G-EC7CWB2FKR"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        const message = document.getElementById("message");
+
+        window.showForm = function (type) {
+            document.getElementById("registerForm").style.display =
+                type === "register" ? "block" : "none";
+
+            document.getElementById("loginForm").style.display =
+                type === "login" ? "block" : "none";
+
+            document.getElementById("registerTab").classList.toggle("active", type === "register");
+            document.getElementById("loginTab").classList.toggle("active", type === "login");
+
+            message.textContent = "";
+        };
+
+        // STUDENT REGISTRATION
+        document.getElementById("registerForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById("regName").value.trim();
+            const email = document.getElementById("regEmail").value.trim();
+            const password = document.getElementById("regPassword").value;
+
+            try {
+                const result = await createUserWithEmailAndPassword(auth, email, password);
+
+                // Store the student's name in the Firebase Authentication profile
+                const { updateProfile } = await import(
+                    "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"
+                );
+
+                await updateProfile(result.user, { displayName: name });
+
+                // Require the student to log in after registration
+                await signOut(auth);
+
+                message.textContent = "Registration successful! Now please log in.";
+                document.getElementById("registerForm").reset();
+                showForm("login");
+                document.getElementById("loginEmail").value = email;
+
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        });
+
+        // STUDENT LOGIN
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById("loginEmail").value.trim();
+            const password = document.getElementById("loginPassword").value;
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                message.textContent = "Login successful!";
+                window.location.href = "contact.html";
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        });
+    </script>
+
+</body>
+
+</html>
