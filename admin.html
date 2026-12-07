@@ -2,127 +2,322 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rah-e-Taleem Admin</title>
 <style>
-body{font-family:Arial;background:#eef2f7;margin:0;padding:20px}
-.box{max-width:600px;margin:30px auto;background:white;padding:20px;border-radius:12px}
-input,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box}
-button{background:#087b45;color:white;border:0;border-radius:6px;cursor:pointer}
-.item{padding:12px;background:#f1f5f9;margin:10px 0;border-radius:8px;overflow-wrap:anywhere}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f3;font-family:Arial,sans-serif;color:#183126}
+header{background:#075c3b;color:white;padding:22px}
+header h2{margin:0;font-size:23px}
+header p{margin:6px 0 0;color:#d5eee0}
+main{max-width:1000px;margin:auto;padding:16px}
+.card{background:white;border-radius:13px;padding:17px;margin:14px 0;box-shadow:0 3px 12px #0000000b}
+input,button,select{padding:12px;border-radius:8px;border:1px solid #ddd;font-size:14px}
+input{width:100%;margin:8px 0}
+button{background:#087b45;color:white;border:0;cursor:pointer}
+button:disabled{opacity:.5}
+.logout{background:#b42318}
+.delete{background:#c62828}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{background:white;padding:16px;border-radius:12px;border-left:4px solid #087b45}
+.stat p{margin:0;color:#64748b;font-size:13px}
+.stat h2{font-size:27px;color:#087b45;margin:9px 0 0}
+.item{background:#f8faf9;border:1px solid #e2e8f0;border-radius:10px;padding:15px;margin:12px 0;overflow-wrap:anywhere}
+.item h3{margin-top:0;color:#075c3b}
+.item p{font-size:14px;line-height:1.5;margin:7px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions button{flex:1}
+.status{width:100%;margin-top:10px}
+#dashboard[hidden],#loginBox[hidden]{display:none}
+.muted{color:#64748b;font-size:13px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
 
-<div class="box">
-<h2>Rah-e-Taleem Admin</h2>
+<header>
+<h2>🎓 RAH-E-TALEEM</h2>
+<p>Admission Management System</p>
+</header>
 
-<div id="loginBox">
+<main>
+
+<div class="card" id="loginBox">
+<h2>Admin Login</h2>
 <input id="email" type="email" placeholder="Admin Email">
 <input id="password" type="password" placeholder="Password">
-<button id="loginBtn">Login</button>
-</div>
-
-<div id="dashboard" hidden>
-<h3>Enquiry Dashboard</h3>
-<button id="logoutBtn">Logout</button>
-<div id="enquiries">Loading...</div>
-</div>
-
+<button id="loginBtn" style="width:100%">Login to Dashboard</button>
 <p id="msg"></p>
 </div>
 
+<div id="dashboard" hidden>
+
+<div class="card">
+<h2>Welcome, Administrator 👋</h2>
+<p class="muted">Manage student admission enquiries.</p>
+<button id="notificationBtn">Enable Notifications</button>
+<button class="logout" id="logoutBtn">Logout</button>
+</div>
+
+<div class="stats">
+<div class="stat"><p>Total Enquiries</p><h2 id="total">0</h2></div>
+<div class="stat"><p>Pending</p><h2 id="pending">0</h2></div>
+<div class="stat"><p>Contacted</p><h2 id="contacted">0</h2></div>
+<div class="stat"><p>Completed</p><h2 id="completed">0</h2></div>
+</div>
+
+<div class="card">
+<h3>🔍 Search Students</h3>
+<input id="search" placeholder="Search name, mobile, email or course">
+</div>
+
+<div class="card">
+<h3>📋 Recent Student Enquiries</h3>
+<p class="muted" id="count"></p>
+<div id="enquiries">Loading enquiries...</div>
+</div>
+
+</div>
+</main>
+
 <script type="module">
+
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
-getAuth,signInWithEmailAndPassword,
-onAuthStateChanged,signOut
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
-getDatabase,ref,onValue
+getDatabase,
+ref,
+onValue,
+update,
+remove
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-const firebaseConfig = {
-apiKey: "AIzaSyCdvAj7yN7c6V8dyxHjkeJd2IROaNWF0-Q",
-authDomain: "rah-e-taleem-addmission-49ac0.firebaseapp.com",
-databaseURL: "https://rah-e-taleem-addmission-49ac0-default-rtdb.asia-southeast1.firebasedatabase.app",
-projectId: "rah-e-taleem-addmission-49ac0",
-storageBucket: "rah-e-taleem-addmission-49ac0.firebasestorage.app",
-messagingSenderId: "908658329257",
-appId: "1:908658329257:web:d3efad98eeaa08a8e78bb8",
-measurementId: "G-EC7CWB2FKR"
+const firebaseConfig={
+apiKey:"AIzaSyCdvAj7yN7c6V8dyxHjkeJd2IROaNWF0-Q",
+authDomain:"rah-e-taleem-addmission-49ac0.firebaseapp.com",
+databaseURL:"https://rah-e-taleem-addmission-49ac0-default-rtdb.asia-southeast1.firebasedatabase.app",
+projectId:"rah-e-taleem-addmission-49ac0",
+storageBucket:"rah-e-taleem-addmission-49ac0.firebasestorage.app",
+messagingSenderId:"908658329257",
+appId:"1:908658329257:web:d3efad98eeaa08a8e78bb8"
 };
+
+const ADMIN_UID="CoXsxLjs3JRde2pdSYYUa1E9lwF2";
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getDatabase(app);
 
-const msg=document.getElementById("msg");
+const $=id=>document.getElementById(id);
 
-document.getElementById("loginBtn").onclick=async()=>{
+let records={};
+let stopListening=null;
+let firstLoad=true;
+let knownKeys=new Set();
+
+$("loginBtn").onclick=async()=>{
 try{
+$("msg").textContent="Logging in...";
 await signInWithEmailAndPassword(
 auth,
-document.getElementById("email").value,
-document.getElementById("password").value
+$("email").value.trim(),
+$("password").value
 );
-msg.innerText="";
+$("msg").textContent="";
 }catch(e){
-msg.innerText=e.message;
+$("msg").textContent=e.message;
 }
 };
 
 onAuthStateChanged(auth,user=>{
-document.getElementById("loginBox").hidden=!!user;
-document.getElementById("dashboard").hidden=!user;
 
-if(user) loadEnquiries();
+if(stopListening){
+stopListening();
+stopListening=null;
+}
+
+if(user && user.uid===ADMIN_UID){
+
+$("loginBox").hidden=true;
+$("dashboard").hidden=false;
+firstLoad=true;
+knownKeys=new Set();
+loadEnquiries();
+
+}else{
+
+$("loginBox").hidden=false;
+$("dashboard").hidden=true;
+
+if(user){
+$("msg").textContent="Access denied: Admin only.";
+signOut(auth);
+}
+}
+
 });
 
 function loadEnquiries(){
 
-const area=document.getElementById("enquiries");
-area.textContent="Loading enquiries...";
+$("enquiries").textContent="Loading enquiries...";
 
-// Original Firebase Rules wala path
-onValue(ref(db,"admissionEnquiries"),snapshot=>{
+stopListening=onValue(
+ref(db,"admissionEnquiries"),
+snapshot=>{
 
-const data=snapshot.val();
+const data=snapshot.val()||{};
+
+const newKeys=Object.keys(data);
+
+if(!firstLoad && Notification.permission==="granted"){
+newKeys.forEach(key=>{
+if(!knownKeys.has(key)){
+new Notification("New Rah-e-Taleem Enquiry",{
+body:data[key].name||"New student enquiry"
+});
+}
+});
+}
+
+knownKeys=new Set(newKeys);
+firstLoad=false;
+records=data;
+render();
+
+},
+error=>{
+$("enquiries").textContent="Firebase Error: "+error.message;
+}
+);
+
+}
+
+function render(){
+
+const values=Object.values(records);
+
+$("total").textContent=values.length;
+$("pending").textContent=values.filter(v=>(v.status||"Pending")==="Pending").length;
+$("contacted").textContent=values.filter(v=>v.status==="Contacted").length;
+$("completed").textContent=values.filter(v=>v.status==="Completed").length;
+
+const q=$("search").value.toLowerCase();
+
+const entries=Object.entries(records).filter(([key,v])=>
+[
+v.name,v.phone,v.email,v.university,v.course
+].some(x=>String(x||"").toLowerCase().includes(q))
+);
+
+$("count").textContent=entries.length+" enquiries found";
+
+const area=$("enquiries");
 area.innerHTML="";
 
-if(!data){
-area.textContent="No enquiries found in admissionEnquiries.";
+if(entries.length===0){
+area.textContent="No enquiries found";
 return;
 }
 
-Object.entries(data).forEach(([key,value])=>{
+entries.forEach(([key,v])=>{
 
 const div=document.createElement("div");
 div.className="item";
 
 const heading=document.createElement("h3");
-heading.textContent=value.name || "Student Enquiry";
+heading.textContent=v.name||"Student";
 div.appendChild(heading);
 
-Object.entries(value).forEach(([field,val])=>{
+const fields=[
+["Mobile",v.phone],
+["Email",v.email],
+["University",v.university],
+["Course",v.course]
+];
+
+fields.forEach(([label,value])=>{
 const p=document.createElement("p");
-p.textContent=field+": "+String(val);
+p.textContent=label+": "+(value||"Not provided");
 div.appendChild(p);
 });
 
+const status=document.createElement("p");
+status.textContent="Current Status: "+(v.status||"Pending");
+div.appendChild(status);
+
+const select=document.createElement("select");
+select.className="status";
+
+["Pending","Contacted","Completed"].forEach(s=>{
+const option=document.createElement("option");
+option.value=s;
+option.textContent=s;
+select.appendChild(option);
+});
+
+select.value=v.status||"Pending";
+
+select.onchange=async()=>{
+try{
+await update(ref(db,"admissionEnquiries/"+key),{
+status:select.value
+});
+}catch(e){
+alert("Status update failed: "+e.message);
+}
+};
+
+div.appendChild(select);
+
+const actions=document.createElement("div");
+actions.className="actions";
+
+const save=document.createElement("button");
+save.textContent="Update Status";
+save.onclick=()=>select.dispatchEvent(new Event("change"));
+actions.appendChild(save);
+
+const del=document.createElement("button");
+del.textContent="Delete";
+del.className="delete";
+
+del.onclick=async()=>{
+if(!confirm("Permanently delete this enquiry?"))return;
+try{
+await remove(ref(db,"admissionEnquiries/"+key));
+}catch(e){
+alert("Delete failed: "+e.message);
+}
+};
+
+actions.appendChild(del);
+div.appendChild(actions);
 area.appendChild(div);
 
 });
 
-},error=>{
-area.textContent="Firebase Error: "+error.message;
-});
 }
 
-document.getElementById("logoutBtn").onclick=()=>signOut(auth);
+$("search").addEventListener("input",render);
+
+$("notificationBtn").onclick=async()=>{
+if(!("Notification" in window)){
+alert("Notifications are not supported in this browser.");
+return;
+}
+const result=await Notification.requestPermission();
+alert(result==="granted"?"Notifications enabled!":"Notification permission not granted.");
+};
+
+$("logoutBtn").onclick=()=>signOut(auth);
 
 </script>
 </body>
