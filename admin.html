@@ -8,23 +8,27 @@
 body{font-family:Arial;background:#eef2f7;margin:0;padding:20px}
 .box{max-width:600px;margin:30px auto;background:white;padding:20px;border-radius:12px}
 input,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box}
-button{background:#087b45;color:white;border:0;border-radius:6px}
-.item{padding:12px;background:#f1f5f9;margin:10px 0;border-radius:8px}
+button{background:#087b45;color:white;border:0;border-radius:6px;cursor:pointer}
+.item{padding:12px;background:#f1f5f9;margin:10px 0;border-radius:8px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
+
 <div class="box">
 <h2>Rah-e-Taleem Admin</h2>
+
 <div id="loginBox">
 <input id="email" type="email" placeholder="Admin Email">
 <input id="password" type="password" placeholder="Password">
 <button id="loginBtn">Login</button>
 </div>
+
 <div id="dashboard" hidden>
 <h3>Enquiry Dashboard</h3>
 <button id="logoutBtn">Logout</button>
 <div id="enquiries">Loading...</div>
 </div>
+
 <p id="msg"></p>
 </div>
 
@@ -32,23 +36,24 @@ button{background:#087b45;color:white;border:0;border-radius:6px}
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+getAuth,signInWithEmailAndPassword,
+onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-import {getDatabase,ref,onValue}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {
+getDatabase,ref,onValue
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-// APNI FIREBASE CONFIG YAHAN BHARO
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyCdvAj7yN7c6V8dyxHjkeJd2IROaNWF0-Q",
-  authDomain: "rah-e-taleem-addmission-49ac0.firebaseapp.com",
-  databaseURL: "https://rah-e-taleem-addmission-49ac0-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "rah-e-taleem-addmission-49ac0",
-  storageBucket: "rah-e-taleem-addmission-49ac0.firebasestorage.app",
-  messagingSenderId: "908658329257",
-  appId: "1:908658329257:web:d3efad98eeaa08a8e78bb8",
-  measurementId: "G-EC7CWB2FKR"
+apiKey: "AIzaSyCdvAj7yN7c6V8dyxHjkeJd2IROaNWF0-Q",
+authDomain: "rah-e-taleem-addmission-49ac0.firebaseapp.com",
+databaseURL: "https://rah-e-taleem-addmission-49ac0-default-rtdb.asia-southeast1.firebasedatabase.app",
+projectId: "rah-e-taleem-addmission-49ac0",
+storageBucket: "rah-e-taleem-addmission-49ac0.firebasestorage.app",
+messagingSenderId: "908658329257",
+appId: "1:908658329257:web:d3efad98eeaa08a8e78bb8",
+measurementId: "G-EC7CWB2FKR"
 };
 
 const app=initializeApp(firebaseConfig);
@@ -65,35 +70,60 @@ document.getElementById("email").value,
 document.getElementById("password").value
 );
 msg.innerText="";
-}catch(e){msg.innerText=e.message;}
+}catch(e){
+msg.innerText=e.message;
+}
 };
 
 onAuthStateChanged(auth,user=>{
 document.getElementById("loginBox").hidden=!!user;
 document.getElementById("dashboard").hidden=!user;
+
 if(user) loadEnquiries();
 });
 
 function loadEnquiries(){
-onValue(ref(db,"enquiry"),snapshot=>{
-const data=snapshot.val();
+
 const area=document.getElementById("enquiries");
+area.textContent="Loading enquiries...";
+
+// Original Firebase Rules wala path
+onValue(ref(db,"admissionEnquiries"),snapshot=>{
+
+const data=snapshot.val();
 area.innerHTML="";
-if(!data){area.innerText="No enquiries found";return;}
+
+if(!data){
+area.textContent="No enquiries found in admissionEnquiries.";
+return;
+}
+
 Object.entries(data).forEach(([key,value])=>{
+
 const div=document.createElement("div");
 div.className="item";
-const pre=document.createElement("pre");
-pre.textContent=JSON.stringify(value,null,2);
-div.appendChild(pre);
-area.appendChild(div);
+
+const heading=document.createElement("h3");
+heading.textContent=value.name || "Student Enquiry";
+div.appendChild(heading);
+
+Object.entries(value).forEach(([field,val])=>{
+const p=document.createElement("p");
+p.textContent=field+": "+String(val);
+div.appendChild(p);
 });
+
+area.appendChild(div);
+
+});
+
 },error=>{
-document.getElementById("enquiries").textContent=error.message;
+area.textContent="Firebase Error: "+error.message;
 });
 }
 
 document.getElementById("logoutBtn").onclick=()=>signOut(auth);
+
 </script>
 </body>
 </html>
