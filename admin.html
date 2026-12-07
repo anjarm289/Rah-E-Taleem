@@ -31,15 +31,51 @@ button:disabled{opacity:.5}
 #dashboard[hidden],#loginBox[hidden]{display:none}
 .muted{color:#64748b;font-size:13px}
 @media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .admin-header {
+    background: #198754;
+    padding: 15px 30px;
+    color: white;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-logo img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: white;
+    padding: 3px;
+}
+
+.brand-text h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.brand-text p {
+    margin: 4px 0 0;
+    font-size: 15px;
+}
 </style>
 </head>
 <body>
 
 <header>
-<h2>🎓 RAH-E-TALEEM</h2>
-<p>Admission Management System</p>
-</header>
+    <div class="brand-logo">
+        <img src="logo.png" class="logo-img" alt="Logo">
 
+        <div>
+            <h2>RAH-E-TALEEM</h2>
+            <p>Admission Management System</p>
+        </div>
+    </div>
+</header>
 <main>
 
 <div class="card" id="loginBox">
