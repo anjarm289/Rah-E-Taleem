@@ -2,210 +2,94 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Dashboard | Rah-e-Taleem</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rah-e-Taleem Admin</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
-header{background:#075985;color:#fff;padding:16px;display:flex;align-items:center;gap:14px}
-header h1{font-size:22px;margin:0}header p{margin:5px 0 0;font-size:13px}
-.wrap{max-width:1150px;margin:22px auto;padding:0 14px}
-.panel{background:#fff;padding:20px;border-radius:12px;box-shadow:0 3px 15px #0001;margin-bottom:18px}
-h2{color:#075985;margin-top:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.stat{background:#eaf4fb;padding:16px;border-radius:10px}.stat span{display:block;color:#475569;font-size:13px}.stat strong{font-size:26px;display:block;margin-top:7px}
-input,select{padding:11px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px;max-width:100%}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.tools input{flex:1;min-width:190px}
-button{border:0;border-radius:7px;padding:10px 13px;cursor:pointer;font-weight:600;background:#075985;color:#fff}
-button:disabled{opacity:.6;cursor:not-allowed}.approve{background:#15803d}.reject{background:#b91c1c}.logout{background:#dc2626}
-.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:11px;border-bottom:1px solid #e2e8f0;font-size:13px;vertical-align:top}th{background:#f8fafc}
-.status{padding:4px 8px;border-radius:20px;font-size:12px;background:#e2e8f0}.status.approved{background:#dcfce7;color:#166534}.status.rejected{background:#fee2e2;color:#991b1b}
-.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}
-#notice{margin:10px 0;color:#0f766e;white-space:pre-wrap}.muted{color:#64748b;font-size:13px}
-@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}header h1{font-size:18px}.panel{padding:14px}}
+body{font-family:Arial;background:#eef2f7;margin:0;padding:20px}
+.box{max-width:600px;margin:30px auto;background:white;padding:20px;border-radius:12px}
+input,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box}
+button{background:#087b45;color:white;border:0;border-radius:6px}
+.item{padding:12px;background:#f1f5f9;margin:10px 0;border-radius:8px}
 </style>
 </head>
 <body>
-<header>
-  <div><h1>Rah-e-Taleem Foundation</h1><p>Admission Guide · Admin Dashboard</p></div>
-</header>
-<main class="wrap">
-  <section class="panel" id="loginPanel">
-    <h2>Admin Login</h2>
-    <p class="muted">Sign in using your Firebase Authentication admin account.</p>
-    <input id="email" type="email" placeholder="Admin email" autocomplete="username">
-    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
-    <button id="loginBtn">Login</button>
-    <p id="loginMessage" class="muted"></p>
-  </section>
-
-  <section id="dashboard" hidden>
-    <section class="panel">
-      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
-        <div><h2 style="margin-bottom:4px">Admin Dashboard</h2><span class="muted" id="adminEmail"></span></div>
-        <button class="logout" id="logoutBtn">Logout</button>
-      </div>
-      <div class="stats" style="margin-top:18px">
-        <div class="stat"><span>Total Enquiries</span><strong id="totalCount">0</strong></div>
-        <div class="stat"><span>Pending</span><strong id="pendingCount">0</strong></div>
-        <div class="stat"><span>Approved</span><strong id="approvedCount">0</strong></div>
-        <div class="stat"><span>Rejected</span><strong id="rejectedCount">0</strong></div>
-      </div>
-      <p id="notice"></p>
-    </section>
-
-    <section class="panel">
-      <h2>Admission Enquiries</h2>
-      <div class="tools">
-        <input id="search" type="search" placeholder="Search name, phone, email, university or course">
-        <select id="statusFilter">
-          <option value="all">All Status</option><option value="pending">Pending</option>
-          <option value="approved">Approved</option><option value="rejected">Rejected</option>
-        </select>
-        <button id="exportBtn">Download CSV</button>
-        <button id="refreshBtn">Refresh</button>
-      </div>
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Student</th><th>Contact</th><th>University / Course</th><th>Message</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="rows"><tr><td colspan="7">Loading...</td></tr></tbody>
-        </table>
-      </div>
-    </section>
-  </section>
-</main>
+<div class="box">
+<h2>Rah-e-Taleem Admin</h2>
+<div id="loginBox">
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+</div>
+<div id="dashboard" hidden>
+<h3>Enquiry Dashboard</h3>
+<button id="logoutBtn">Logout</button>
+<div id="enquiries">Loading...</div>
+</div>
+<p id="msg"></p>
+</div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getDatabase, ref, get, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {getDatabase,ref,onValue}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// APNI FIREBASE CONFIG YAHAN BHARO
 const firebaseConfig = {
-  apiKey: "AIzaSyCdvAj7yN7c6V8dyxHjkeJd2IROaNWF0-Q",
-  authDomain: "rah-e-taleem-addmission-49ac0.firebaseapp.com",
-  databaseURL: "https://rah-e-taleem-addmission-49ac0-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "rah-e-taleem-addmission-49ac0",
-  storageBucket: "rah-e-taleem-addmission-49ac0.firebasestorage.app",
-  messagingSenderId: "908658329257",
-  appId: "1:908658329257:web:d3efad98eeaa08a8e78bb8",
-  measurementId: "G-EC7CWB2FKR"
+apiKey: "YOUR_API_KEY",
+authDomain: "YOUR_PROJECT.firebaseapp.com",
+databaseURL: "YOUR_DATABASE_URL",
+projectId: "YOUR_PROJECT_ID",
+appId: "YOUR_APP_ID"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getDatabase(app);
-const $ = id => document.getElementById(id);
-let enquiries = [];
-let stopListening = null;
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
 
-$("loginBtn").addEventListener("click", async () => {
-  $("loginMessage").textContent = "Signing in...";
-  $("loginBtn").disabled = true;
-  try {
-    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
-  } catch (e) {
-    $("loginMessage").textContent = e.message;
-  } finally {
-    $("loginBtn").disabled = false;
-  }
-});
-$("password").addEventListener("keydown", e => { if(e.key === "Enter") $("loginBtn").click(); });
+const msg=document.getElementById("msg");
 
-onAuthStateChanged(auth, async user => {
-  if (stopListening) { stopListening(); stopListening = null; }
-  if (!user) {
-    $("loginPanel").hidden = false; $("dashboard").hidden = true; return;
-  }
-  try {
-    // A user is an admin only when admins/{uid} is explicitly set to true in RTDB.
-    const adminSnap = await get(ref(db, "admins/" + user.uid));
-    if (adminSnap.val() !== true) {
-      await signOut(auth);
-      $("loginMessage").textContent = "This account is not authorized as an admin. Ask the project owner to add your UID to admins in Firebase.";
-      return;
-    }
-    $("loginPanel").hidden = true; $("dashboard").hidden = false;
-    $("adminEmail").textContent = user.email || user.uid;
-    stopListening = onValue(ref(db, "admissionEnquiries"), snap => {
-      const data = snap.val() || {};
-      enquiries = Object.entries(data).map(([id, item]) => ({ id, ...item }));
-      render();
-    }, error => { $("notice").textContent = "Database error: " + error.message; });
-  } catch (e) {
-    $("loginMessage").textContent = "Admin verification failed: " + e.message;
-    await signOut(auth);
-  }
+document.getElementById("loginBtn").onclick=async()=>{
+try{
+await signInWithEmailAndPassword(
+auth,
+document.getElementById("email").value,
+document.getElementById("password").value
+);
+msg.innerText="";
+}catch(e){msg.innerText=e.message;}
+};
+
+onAuthStateChanged(auth,user=>{
+document.getElementById("loginBox").hidden=!!user;
+document.getElementById("dashboard").hidden=!user;
+if(user) loadEnquiries();
 });
 
-function safe(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function loadEnquiries(){
+onValue(ref(db,"enquiry"),snapshot=>{
+const data=snapshot.val();
+const area=document.getElementById("enquiries");
+area.innerHTML="";
+if(!data){area.innerText="No enquiries found";return;}
+Object.entries(data).forEach(([key,value])=>{
+const div=document.createElement("div");
+div.className="item";
+const pre=document.createElement("pre");
+pre.textContent=JSON.stringify(value,null,2);
+div.appendChild(pre);
+area.appendChild(div);
+});
+},error=>{
+document.getElementById("enquiries").textContent=error.message;
+});
 }
-function dateText(value) {
-  if (typeof value === "number") return new Date(value).toLocaleString();
-  return value ? safe(value) : "—";
-}
-function render() {
-  const pending = enquiries.filter(x => (x.status || "pending") === "pending").length;
-  const approved = enquiries.filter(x => x.status === "approved").length;
-  const rejected = enquiries.filter(x => x.status === "rejected").length;
-  $("totalCount").textContent = enquiries.length;
-  $("pendingCount").textContent = pending;
-  $("approvedCount").textContent = approved;
-  $("rejectedCount").textContent = rejected;
 
-  const q = $("search").value.toLowerCase().trim();
-  const filter = $("statusFilter").value;
-  const shown = enquiries.filter(x => {
-    const status = x.status || "pending";
-    const hay = [x.name,x.email,x.phone,x.university,x.course,x.details].join(" ").toLowerCase();
-    return (!q || hay.includes(q)) && (filter === "all" || status === filter);
-  }).sort((a,b) => (b.submittedAt || 0) - (a.submittedAt || 0));
-
-  $("rows").innerHTML = shown.length ? shown.map(x => {
-    const status = x.status || "pending";
-    return `<tr>
-      <td><b>${safe(x.name)}</b><br><small>UID: ${safe(x.uid)}</small></td>
-      <td>${safe(x.email)}<br>${safe(x.phone)}</td>
-      <td>${safe(x.university)}<br>${safe(x.course)}</td>
-      <td>${safe(x.details || "—")}</td>
-      <td>${dateText(x.submittedAt)}</td>
-      <td><span class="status ${safe(status)}">${safe(status)}</span></td>
-      <td><div class="actions">
-        <button class="approve" data-id="${safe(x.id)}" data-status="approved">Approve</button>
-        <button class="reject" data-id="${safe(x.id)}" data-status="rejected">Reject</button>
-        <button data-id="${safe(x.id)}" data-status="pending">Pending</button>
-      </div></td>
-    </tr>`;
-  }).join("") : '<tr><td colspan="7">No enquiries found.</td></tr>';
-}
-$("rows").addEventListener("click", async e => {
-  const btn = e.target.closest("button[data-id]");
-  if (!btn) return;
-  btn.disabled = true;
-  try {
-    await update(ref(db, "admissionEnquiries/" + btn.dataset.id), {
-      status: btn.dataset.status,
-      statusUpdatedAt: Date.now(),
-      statusUpdatedBy: auth.currentUser.uid
-    });
-    $("notice").textContent = "Status updated successfully.";
-  } catch (err) {
-    $("notice").textContent = "Update failed: " + err.message;
-  } finally { btn.disabled = false; }
-});
-$("search").addEventListener("input", render);
-$("statusFilter").addEventListener("change", render);
-$("refreshBtn").addEventListener("click", async () => {
-  $("notice").textContent = "Data refreshes automatically. If needed, reload this page.";
-});
-$("exportBtn").addEventListener("click", () => {
-  const headers = ["Name","Email","Phone","University","Course","Message","Status","UID","Submitted At"];
-  const rows = enquiries.map(x => [x.name,x.email,x.phone,x.university,x.course,x.details,x.status || "pending",x.uid,x.submittedAt]);
-  const csv = [headers,...rows].map(row => row.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(",")).join("\r\n");
-  const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8"});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url; a.download = "rah-e-taleem-enquiries.csv"; a.click();
-  URL.revokeObjectURL(url);
-});
-$("logoutBtn").addEventListener("click", () => signOut(auth));
+document.getElementById("logoutBtn").onclick=()=>signOut(auth);
 </script>
 </body>
 </html>
