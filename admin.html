@@ -12,7 +12,7 @@ body{margin:0;font-family:Arial;background:#f1f5f9;color:#172033}
 header{background:#075985;color:white;padding:18px;text-align:center}
 header h1{margin:0;font-size:23px}
 header p{margin:6px 0 0}
-.container{max-width:1100px;margin:20px auto;padding:12px}
+.container{max-width:1100px;margin:20px auto;padding:12px;display:none}
 .card{background:white;padding:17px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 15px #0001}
 h2{color:#075985;margin-top:0;font-size:20px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -20,6 +20,7 @@ h2{color:#075985;margin-top:0;font-size:20px}
 .stat b{display:block;font-size:25px;color:#075985}
 .stat span{font-size:12px}
 button{border:0;border-radius:6px;padding:9px 12px;color:white;background:#075985;cursor:pointer;margin:3px}
+button:disabled{opacity:.6}
 .approve{background:#15803d}
 .reject{background:#dc2626}
 .complete{background:#0f766e}
@@ -29,11 +30,12 @@ table{width:100%;border-collapse:collapse;min-width:650px}
 th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13px}
 th{background:#e0f2fe;color:#075985}
 .tablewrap{overflow-x:auto}
-.status{font-weight:bold;color:#b45309}
 .chatbox{height:280px;overflow-y:auto;background:#f8fafc;border:1px solid #ddd;padding:10px;border-radius:8px}
 .chatmsg{background:#e0f2fe;padding:9px;margin:7px 0;border-radius:8px;overflow-wrap:anywhere}
 .chatmsg.admin{background:#dcfce7;text-align:right}
 .small{font-size:12px;color:#64748b}
+#adminLogin{max-width:420px;margin:35px auto;padding:20px;background:white;border-radius:12px;box-shadow:0 3px 15px #0001}
+#loginMessage{font-size:13px;color:#dc2626}
 @media(max-width:600px){
 .stats{grid-template-columns:repeat(2,1fr)}
 .container{padding:8px}
@@ -49,11 +51,23 @@ th{background:#e0f2fe;color:#075985}
 <p>Admin Control Panel</p>
 </header>
 
-<div class="container">
+<!-- ADMIN LOGIN -->
+<div id="adminLogin">
+<h2>Admin Login</h2>
+<form id="adminLoginForm">
+<input id="adminEmail" type="email" placeholder="Admin Email" required>
+<input id="adminPassword" type="password" placeholder="Admin Password" required>
+<button type="submit" id="loginBtn">Login as Admin</button>
+</form>
+<p id="loginMessage"></p>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="container" id="dashboard">
 
 <div class="card">
 <h2>Admin Dashboard</h2>
-<p id="adminWelcome">Checking Admin Login...</p>
+<p id="adminWelcome">Welcome Admin</p>
 <button class="logout" id="logoutBtn">Logout</button>
 </div>
 
@@ -73,12 +87,8 @@ th{background:#e0f2fe;color:#075985}
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Email</th>
-<th>Phone</th>
-<th>College</th>
-<th>Course</th>
-<th>Message</th>
+<th>Name</th><th>Email</th><th>Phone</th>
+<th>College</th><th>Course</th><th>Message</th>
 </tr>
 </thead>
 <tbody id="enquiryList">
@@ -94,11 +104,8 @@ th{background:#e0f2fe;color:#075985}
 <table>
 <thead>
 <tr>
-<th>Student</th>
-<th>Reference</th>
-<th>Amount</th>
-<th>Status</th>
-<th>Action</th>
+<th>Student</th><th>Reference</th><th>Amount</th>
+<th>Status</th><th>Action</th>
 </tr>
 </thead>
 <tbody id="paymentList">
@@ -114,11 +121,8 @@ th{background:#e0f2fe;color:#075985}
 <table>
 <thead>
 <tr>
-<th>Student</th>
-<th>Phone</th>
-<th>Message</th>
-<th>Status</th>
-<th>Action</th>
+<th>Student</th><th>Phone</th><th>Message</th>
+<th>Status</th><th>Action</th>
 </tr>
 </thead>
 <tbody id="callList">
@@ -134,11 +138,9 @@ th{background:#e0f2fe;color:#075985}
 <select id="studentSelect">
 <option value="">Select Student</option>
 </select>
-
 <div class="chatbox" id="chatMessages">
 Select a student to view messages.
 </div>
-
 <textarea id="chatInput" placeholder="Type your reply to student..."></textarea>
 <button id="sendReply">Send Reply</button>
 <p id="chatStatus" class="small"></p>
@@ -152,11 +154,11 @@ import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 
 import {
-getAuth,onAuthStateChanged,signOut
+getAuth,onAuthStateChanged,signOut,signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
 import {
-getDatabase,ref,onValue,update,push,serverTimestamp
+getDatabase,ref,onValue,update,push
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
 const firebaseConfig={
@@ -175,7 +177,6 @@ const ADMIN_UID="CoXsxLjs3JRde2pdSYYUa1E9lwF2";
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getDatabase(app);
-
 const $=id=>document.getElementById(id);
 
 let currentUser=null;
@@ -183,6 +184,38 @@ let enquiries={};
 let payments={};
 let calls={};
 let chats={};
+let dashboardLoaded=false;
+
+function showLogin(message=""){
+$("adminLogin").style.display="block";
+$("dashboard").style.display="none";
+$("loginMessage").textContent=message;
+}
+
+function showDashboard(){
+$("adminLogin").style.display="none";
+$("dashboard").style.display="block";
+}
+
+$("adminLoginForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const email=$("adminEmail").value.trim();
+const password=$("adminPassword").value;
+const btn=$("loginBtn");
+
+btn.disabled=true;
+btn.textContent="Checking...";
+
+try{
+await signInWithEmailAndPassword(auth,email,password);
+}catch(error){
+showLogin("Login failed: "+error.message);
+}finally{
+btn.disabled=false;
+btn.textContent="Login as Admin";
+}
+});
 
 function cell(row,value){
 const td=document.createElement("td");
@@ -230,11 +263,9 @@ const list=$("paymentList");
 list.innerHTML="";
 const entries=Object.entries(payments);
 
-const pending=entries.filter(([id,p])=>
+$("paymentCount").textContent=entries.filter(([id,p])=>
 (p.status||"Pending")==="Pending"
 ).length;
-
-$("paymentCount").textContent=pending;
 
 if(!entries.length){
 list.innerHTML='<tr><td colspan="5">No payment submissions yet.</td></tr>';
@@ -265,7 +296,6 @@ action.append(approve,reject);
 }else{
 action.textContent="No action";
 }
-
 list.appendChild(tr);
 });
 }
@@ -307,9 +337,7 @@ btn.textContent="Mark Completed";
 btn.className="complete";
 btn.onclick=async()=>{
 try{
-await update(ref(db,"callRequests/"+id),{
-status:"Completed"
-});
+await update(ref(db,"callRequests/"+id),{status:"Completed"});
 }catch(e){
 alert("Update error: "+e.message);
 }
@@ -318,7 +346,6 @@ action.appendChild(btn);
 }else{
 action.textContent="Completed";
 }
-
 list.appendChild(tr);
 });
 }
@@ -379,6 +406,33 @@ area.appendChild(div);
 area.scrollTop=area.scrollHeight;
 }
 
+function startDashboard(){
+if(dashboardLoaded)return;
+dashboardLoaded=true;
+
+onValue(ref(db,"admissionEnquiries"),snapshot=>{
+enquiries=snapshot.val()||{};
+loadEnquiries();
+loadStudentOptions();
+},error=>showError("adminWelcome","Enquiry error: "+error.message));
+
+onValue(ref(db,"payments"),snapshot=>{
+payments=snapshot.val()||{};
+loadPayments();
+},error=>showError("adminWelcome","Payment error: "+error.message));
+
+onValue(ref(db,"callRequests"),snapshot=>{
+calls=snapshot.val()||{};
+loadCalls();
+},error=>showError("adminWelcome","Call error: "+error.message));
+
+onValue(ref(db,"chats"),snapshot=>{
+chats=snapshot.val()||{};
+loadStudentOptions();
+loadStudentChat();
+},error=>showError("adminWelcome","Chat error: "+error.message));
+}
+
 $("searchEnquiry").addEventListener("input",loadEnquiries);
 $("studentSelect").addEventListener("change",loadStudentChat);
 
@@ -402,7 +456,6 @@ uid:currentUser.uid,
 text:message,
 sentAt:Date.now()
 });
-
 $("chatInput").value="";
 showError("chatStatus","Reply sent successfully.");
 }catch(e){
@@ -411,47 +464,34 @@ showError("chatStatus","Chat error: "+e.message);
 };
 
 $("logoutBtn").onclick=async()=>{
+try{
 await signOut(auth);
-window.location.replace("login.html");
+showLogin("You have logged out.");
+}catch(e){
+alert("Logout error: "+e.message);
+}
 };
 
 onAuthStateChanged(auth,user=>{
 if(!user){
-window.location.replace("login.html");
+currentUser=null;
+dashboardLoaded=false;
+showLogin();
 return;
 }
 
 if(user.uid!==ADMIN_UID){
-alert("Access denied. Admin only.");
-signOut(auth);
-window.location.replace("login.html");
+currentUser=null;
+dashboardLoaded=false;
+showLogin("This account is not authorized as Admin. Please use the Admin account.");
+signOut(auth).catch(console.error);
 return;
 }
 
 currentUser=user;
+showDashboard();
 $("adminWelcome").textContent="Welcome Admin: "+(user.email||"Admin");
-
-onValue(ref(db,"admissionEnquiries"),snapshot=>{
-enquiries=snapshot.val()||{};
-loadEnquiries();
-loadStudentOptions();
-});
-
-onValue(ref(db,"payments"),snapshot=>{
-payments=snapshot.val()||{};
-loadPayments();
-});
-
-onValue(ref(db,"callRequests"),snapshot=>{
-calls=snapshot.val()||{};
-loadCalls();
-});
-
-onValue(ref(db,"chats"),snapshot=>{
-chats=snapshot.val()||{};
-loadStudentOptions();
-loadStudentChat();
-});
+startDashboard();
 });
 
 </script>
