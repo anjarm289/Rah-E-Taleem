@@ -4,102 +4,160 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rah-e-Taleem Admin</title>
+<title>Admin Dashboard | Rah-e-Taleem</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f1f5f3;font-family:Arial,sans-serif;color:#183126}
-header{background:#075c3b;color:white;padding:22px}
-header h2{margin:0;font-size:23px}
-header p{margin:6px 0 0;color:#d5eee0}
-main{max-width:1000px;margin:auto;padding:16px}
-.card{background:white;border-radius:13px;padding:17px;margin:14px 0;box-shadow:0 3px 12px #0000000b}
-input,button,select{padding:12px;border-radius:8px;border:1px solid #ddd;font-size:14px}
-input{width:100%;margin:8px 0}
-button{background:#087b45;color:white;border:0;cursor:pointer}
-button:disabled{opacity:.5}
-.logout{background:#b42318}
-.delete{background:#c62828}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.stat{background:white;padding:16px;border-radius:12px;border-left:4px solid #087b45}
-.stat p{margin:0;color:#64748b;font-size:13px}
-.stat h2{font-size:27px;color:#087b45;margin:9px 0 0}
-.item{background:#f8faf9;border:1px solid #e2e8f0;border-radius:10px;padding:15px;margin:12px 0;overflow-wrap:anywhere}
-.item h3{margin-top:0;color:#075c3b}
-.item p{font-size:14px;line-height:1.5;margin:7px 0}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.actions button{flex:1}
-.status{width:100%;margin-top:10px}
-#dashboard[hidden],#loginBox[hidden]{display:none}
-.muted{color:#64748b;font-size:13px}
-@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
+body{margin:0;font-family:Arial;background:#f1f5f9;color:#172033}
+header{background:#075985;color:white;padding:18px;text-align:center}
+header h1{margin:0;font-size:23px}
+header p{margin:6px 0 0}
+.container{max-width:1100px;margin:20px auto;padding:12px}
+.card{background:white;padding:17px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 15px #0001}
+h2{color:#075985;margin-top:0;font-size:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#e0f2fe;padding:15px;border-radius:9px;text-align:center}
+.stat b{display:block;font-size:25px;color:#075985}
+.stat span{font-size:12px}
+button{border:0;border-radius:6px;padding:9px 12px;color:white;background:#075985;cursor:pointer;margin:3px}
+.approve{background:#15803d}
+.reject{background:#dc2626}
+.complete{background:#0f766e}
+.logout{background:#dc2626}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin:6px 0;font-size:14px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13px}
+th{background:#e0f2fe;color:#075985}
+.tablewrap{overflow-x:auto}
+.status{font-weight:bold;color:#b45309}
+.chatbox{height:280px;overflow-y:auto;background:#f8fafc;border:1px solid #ddd;padding:10px;border-radius:8px}
+.chatmsg{background:#e0f2fe;padding:9px;margin:7px 0;border-radius:8px;overflow-wrap:anywhere}
+.chatmsg.admin{background:#dcfce7;text-align:right}
+.small{font-size:12px;color:#64748b}
+@media(max-width:600px){
+.stats{grid-template-columns:repeat(2,1fr)}
+.container{padding:8px}
+.card{padding:13px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<h2>🎓 RAH-E-TALEEM</h2>
-<p>Admission Management System</p>
+<h1>Rah-e-Taleem</h1>
+<p>Admin Control Panel</p>
 </header>
 
-<main>
-
-<div class="card" id="loginBox">
-<h2>Admin Login</h2>
-<input id="email" type="email" placeholder="Admin Email">
-<input id="password" type="password" placeholder="Password">
-<button id="loginBtn" style="width:100%">Login to Dashboard</button>
-<p id="msg"></p>
-</div>
-
-<div id="dashboard" hidden>
+<div class="container">
 
 <div class="card">
-<h2>Welcome, Administrator 👋</h2>
-<p class="muted">Manage student admission enquiries.</p>
-<button id="notificationBtn">Enable Notifications</button>
+<h2>Admin Dashboard</h2>
+<p id="adminWelcome">Checking Admin Login...</p>
 <button class="logout" id="logoutBtn">Logout</button>
 </div>
 
+<div class="card">
+<h2>Dashboard Overview</h2>
 <div class="stats">
-<div class="stat"><p>Total Enquiries</p><h2 id="total">0</h2></div>
-<div class="stat"><p>Pending</p><h2 id="pending">0</h2></div>
-<div class="stat"><p>Contacted</p><h2 id="contacted">0</h2></div>
-<div class="stat"><p>Completed</p><h2 id="completed">0</h2></div>
+<div class="stat"><b id="enquiryCount">0</b><span>Total Enquiries</span></div>
+<div class="stat"><b id="paymentCount">0</b><span>Pending Payments</span></div>
+<div class="stat"><b id="callCount">0</b><span>Pending Calls</span></div>
+</div>
 </div>
 
 <div class="card">
-<h3>🔍 Search Students</h3>
-<input id="search" placeholder="Search name, mobile, email or course">
+<h2>Admission Enquiries</h2>
+<input id="searchEnquiry" placeholder="Search student, email, phone or course...">
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Phone</th>
+<th>College</th>
+<th>Course</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody id="enquiryList">
+<tr><td colspan="6">Loading enquiries...</td></tr>
+</tbody>
+</table>
+</div>
 </div>
 
 <div class="card">
-<h3>📋 Recent Student Enquiries</h3>
-<p class="muted" id="count"></p>
-<div id="enquiries">Loading enquiries...</div>
+<h2>Payment Approval</h2>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Student</th>
+<th>Reference</th>
+<th>Amount</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="paymentList">
+<tr><td colspan="5">Loading payments...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h2>Call Requests</h2>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Student</th>
+<th>Phone</th>
+<th>Message</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="callList">
+<tr><td colspan="5">Loading requests...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h2>Student Chat</h2>
+<label>Select Student</label>
+<select id="studentSelect">
+<option value="">Select Student</option>
+</select>
+
+<div class="chatbox" id="chatMessages">
+Select a student to view messages.
+</div>
+
+<textarea id="chatInput" placeholder="Type your reply to student..."></textarea>
+<button id="sendReply">Send Reply</button>
+<p id="chatStatus" class="small"></p>
 </div>
 
 </div>
-</main>
 
 <script type="module">
 
 import {initializeApp}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 
 import {
-getAuth,
-signInWithEmailAndPassword,
-onAuthStateChanged,
-signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+getAuth,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
 import {
-getDatabase,
-ref,
-onValue,
-update,
-remove
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+getDatabase,ref,onValue,update,push,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
 const firebaseConfig={
 apiKey:"AIzaSyCdvAj7yN7c6V8dyxHjkeJd2IROaNWF0-Q",
@@ -108,7 +166,8 @@ databaseURL:"https://rah-e-taleem-addmission-49ac0-default-rtdb.asia-southeast1.
 projectId:"rah-e-taleem-addmission-49ac0",
 storageBucket:"rah-e-taleem-addmission-49ac0.firebasestorage.app",
 messagingSenderId:"908658329257",
-appId:"1:908658329257:web:d3efad98eeaa08a8e78bb8"
+appId:"1:908658329257:web:d3efad98eeaa08a8e78bb8",
+measurementId:"G-EC7CWB2FKR"
 };
 
 const ADMIN_UID="CoXsxLjs3JRde2pdSYYUa1E9lwF2";
@@ -119,206 +178,281 @@ const db=getDatabase(app);
 
 const $=id=>document.getElementById(id);
 
-let records={};
-let stopListening=null;
-let firstLoad=true;
-let knownKeys=new Set();
+let currentUser=null;
+let enquiries={};
+let payments={};
+let calls={};
+let chats={};
 
-$("loginBtn").onclick=async()=>{
-try{
-$("msg").textContent="Logging in...";
-await signInWithEmailAndPassword(
-auth,
-$("email").value.trim(),
-$("password").value
-);
-$("msg").textContent="";
-}catch(e){
-$("msg").textContent=e.message;
-}
-};
-
-onAuthStateChanged(auth,user=>{
-
-if(stopListening){
-stopListening();
-stopListening=null;
+function cell(row,value){
+const td=document.createElement("td");
+td.textContent=value??"-";
+row.appendChild(td);
+return td;
 }
 
-if(user && user.uid===ADMIN_UID){
-
-$("loginBox").hidden=true;
-$("dashboard").hidden=false;
-firstLoad=true;
-knownKeys=new Set();
-loadEnquiries();
-
-}else{
-
-$("loginBox").hidden=false;
-$("dashboard").hidden=true;
-
-if(user){
-$("msg").textContent="Access denied: Admin only.";
-signOut(auth);
+function showError(element,message){
+$(element).textContent=message;
 }
-}
-
-});
 
 function loadEnquiries(){
+const list=$("enquiryList");
+list.innerHTML="";
+const search=$("searchEnquiry").value.toLowerCase();
 
-$("enquiries").textContent="Loading enquiries...";
-
-stopListening=onValue(
-ref(db,"admissionEnquiries"),
-snapshot=>{
-
-const data=snapshot.val()||{};
-
-const newKeys=Object.keys(data);
-
-if(!firstLoad && Notification.permission==="granted"){
-newKeys.forEach(key=>{
-if(!knownKeys.has(key)){
-new Notification("New Rah-e-Taleem Enquiry",{
-body:data[key].name||"New student enquiry"
+const entries=Object.entries(enquiries).filter(([id,e])=>{
+return [
+e.name,e.email,e.phone,e.university,e.course,e.details
+].some(v=>String(v||"").toLowerCase().includes(search));
 });
-}
-});
-}
 
-knownKeys=new Set(newKeys);
-firstLoad=false;
-records=data;
-render();
+$("enquiryCount").textContent=Object.keys(enquiries).length;
 
-},
-error=>{
-$("enquiries").textContent="Firebase Error: "+error.message;
-}
-);
-
-}
-
-function render(){
-
-const values=Object.values(records);
-
-$("total").textContent=values.length;
-$("pending").textContent=values.filter(v=>(v.status||"Pending")==="Pending").length;
-$("contacted").textContent=values.filter(v=>v.status==="Contacted").length;
-$("completed").textContent=values.filter(v=>v.status==="Completed").length;
-
-const q=$("search").value.toLowerCase();
-
-const entries=Object.entries(records).filter(([key,v])=>
-[
-v.name,v.phone,v.email,v.university,v.course
-].some(x=>String(x||"").toLowerCase().includes(q))
-);
-
-$("count").textContent=entries.length+" enquiries found";
-
-const area=$("enquiries");
-area.innerHTML="";
-
-if(entries.length===0){
-area.textContent="No enquiries found";
+if(!entries.length){
+list.innerHTML='<tr><td colspan="6">No enquiries found.</td></tr>';
 return;
 }
 
-entries.forEach(([key,v])=>{
-
-const div=document.createElement("div");
-div.className="item";
-
-const heading=document.createElement("h3");
-heading.textContent=v.name||"Student";
-div.appendChild(heading);
-
-const fields=[
-["Mobile",v.phone],
-["Email",v.email],
-["University",v.university],
-["Course",v.course]
-];
-
-fields.forEach(([label,value])=>{
-const p=document.createElement("p");
-p.textContent=label+": "+(value||"Not provided");
-div.appendChild(p);
+entries.forEach(([id,e])=>{
+const tr=document.createElement("tr");
+cell(tr,e.name);
+cell(tr,e.email);
+cell(tr,e.phone);
+cell(tr,e.university);
+cell(tr,e.course);
+cell(tr,e.details);
+list.appendChild(tr);
 });
+}
 
-const status=document.createElement("p");
-status.textContent="Current Status: "+(v.status||"Pending");
-div.appendChild(status);
+function loadPayments(){
+const list=$("paymentList");
+list.innerHTML="";
+const entries=Object.entries(payments);
 
-const select=document.createElement("select");
-select.className="status";
+const pending=entries.filter(([id,p])=>
+(p.status||"Pending")==="Pending"
+).length;
 
-["Pending","Contacted","Completed"].forEach(s=>{
+$("paymentCount").textContent=pending;
+
+if(!entries.length){
+list.innerHTML='<tr><td colspan="5">No payment submissions yet.</td></tr>';
+return;
+}
+
+entries.forEach(([id,p])=>{
+const tr=document.createElement("tr");
+cell(tr,p.studentName);
+cell(tr,p.reference);
+cell(tr,"₹"+(p.amount||0));
+cell(tr,p.status||"Pending");
+
+const action=cell(tr,"");
+
+if((p.status||"Pending")==="Pending"){
+const approve=document.createElement("button");
+approve.textContent="Approve";
+approve.className="approve";
+approve.onclick=()=>changePayment(id,"Approved");
+
+const reject=document.createElement("button");
+reject.textContent="Reject";
+reject.className="reject";
+reject.onclick=()=>changePayment(id,"Rejected");
+
+action.append(approve,reject);
+}else{
+action.textContent="No action";
+}
+
+list.appendChild(tr);
+});
+}
+
+async function changePayment(id,status){
+try{
+await update(ref(db,"payments/"+id),{status});
+}catch(e){
+alert("Payment update error: "+e.message);
+}
+}
+
+function loadCalls(){
+const list=$("callList");
+list.innerHTML="";
+const entries=Object.entries(calls);
+
+$("callCount").textContent=entries.filter(([id,c])=>
+(c.status||"Pending")==="Pending"
+).length;
+
+if(!entries.length){
+list.innerHTML='<tr><td colspan="5">No call requests yet.</td></tr>';
+return;
+}
+
+entries.forEach(([id,c])=>{
+const tr=document.createElement("tr");
+cell(tr,c.name);
+cell(tr,c.phone);
+cell(tr,c.message);
+cell(tr,c.status||"Pending");
+
+const action=cell(tr,"");
+
+if((c.status||"Pending")!=="Completed"){
+const btn=document.createElement("button");
+btn.textContent="Mark Completed";
+btn.className="complete";
+btn.onclick=async()=>{
+try{
+await update(ref(db,"callRequests/"+id),{
+status:"Completed"
+});
+}catch(e){
+alert("Update error: "+e.message);
+}
+};
+action.appendChild(btn);
+}else{
+action.textContent="Completed";
+}
+
+list.appendChild(tr);
+});
+}
+
+function loadStudentOptions(){
+const select=$("studentSelect");
+const old=select.value;
+select.innerHTML='<option value="">Select Student</option>';
+
+const ids=new Set([
+...Object.keys(chats),
+...Object.values(enquiries).map(e=>e.uid).filter(Boolean)
+]);
+
+ids.forEach(uid=>{
+const studentEnquiry=Object.values(enquiries).find(e=>e.uid===uid);
 const option=document.createElement("option");
-option.value=s;
-option.textContent=s;
+option.value=uid;
+option.textContent=(studentEnquiry?.name||"Student")+" ("+uid.slice(0,7)+")";
 select.appendChild(option);
 });
 
-select.value=v.status||"Pending";
-
-select.onchange=async()=>{
-try{
-await update(ref(db,"admissionEnquiries/"+key),{
-status:select.value
-});
-}catch(e){
-alert("Status update failed: "+e.message);
-}
-};
-
-div.appendChild(select);
-
-const actions=document.createElement("div");
-actions.className="actions";
-
-const save=document.createElement("button");
-save.textContent="Update Status";
-save.onclick=()=>select.dispatchEvent(new Event("change"));
-actions.appendChild(save);
-
-const del=document.createElement("button");
-del.textContent="Delete";
-del.className="delete";
-
-del.onclick=async()=>{
-if(!confirm("Permanently delete this enquiry?"))return;
-try{
-await remove(ref(db,"admissionEnquiries/"+key));
-}catch(e){
-alert("Delete failed: "+e.message);
-}
-};
-
-actions.appendChild(del);
-div.appendChild(actions);
-area.appendChild(div);
-
-});
-
+if(ids.has(old))select.value=old;
 }
 
-$("search").addEventListener("input",render);
+function loadStudentChat(){
+const uid=$("studentSelect").value;
+const area=$("chatMessages");
+area.innerHTML="";
 
-$("notificationBtn").onclick=async()=>{
-if(!("Notification" in window)){
-alert("Notifications are not supported in this browser.");
+if(!uid){
+area.textContent="Select a student to view messages.";
 return;
 }
-const result=await Notification.requestPermission();
-alert(result==="granted"?"Notifications enabled!":"Notification permission not granted.");
+
+const messages=Object.entries(chats[uid]||{})
+.sort((a,b)=>(a[1].sentAt||0)-(b[1].sentAt||0));
+
+if(!messages.length){
+area.textContent="No messages from this student yet.";
+return;
+}
+
+messages.forEach(([id,m])=>{
+const div=document.createElement("div");
+div.className="chatmsg"+(m.uid===currentUser.uid?" admin":"");
+
+const who=document.createElement("b");
+who.textContent=m.uid===currentUser.uid?"Admin":"Student";
+
+const message=document.createElement("div");
+message.textContent=m.text||"";
+
+div.append(who,message);
+area.appendChild(div);
+});
+
+area.scrollTop=area.scrollHeight;
+}
+
+$("searchEnquiry").addEventListener("input",loadEnquiries);
+$("studentSelect").addEventListener("change",loadStudentChat);
+
+$("sendReply").onclick=async()=>{
+const uid=$("studentSelect").value;
+const message=$("chatInput").value.trim();
+
+if(!uid){
+showError("chatStatus","Please select a student.");
+return;
+}
+
+if(!message){
+showError("chatStatus","Please type a message.");
+return;
+}
+
+try{
+await push(ref(db,"chats/"+uid),{
+uid:currentUser.uid,
+text:message,
+sentAt:Date.now()
+});
+
+$("chatInput").value="";
+showError("chatStatus","Reply sent successfully.");
+}catch(e){
+showError("chatStatus","Chat error: "+e.message);
+}
 };
 
-$("logoutBtn").onclick=()=>signOut(auth);
+$("logoutBtn").onclick=async()=>{
+await signOut(auth);
+window.location.replace("login.html");
+};
+
+onAuthStateChanged(auth,user=>{
+if(!user){
+window.location.replace("login.html");
+return;
+}
+
+if(user.uid!==ADMIN_UID){
+alert("Access denied. Admin only.");
+signOut(auth);
+window.location.replace("login.html");
+return;
+}
+
+currentUser=user;
+$("adminWelcome").textContent="Welcome Admin: "+(user.email||"Admin");
+
+onValue(ref(db,"admissionEnquiries"),snapshot=>{
+enquiries=snapshot.val()||{};
+loadEnquiries();
+loadStudentOptions();
+});
+
+onValue(ref(db,"payments"),snapshot=>{
+payments=snapshot.val()||{};
+loadPayments();
+});
+
+onValue(ref(db,"callRequests"),snapshot=>{
+calls=snapshot.val()||{};
+loadCalls();
+});
+
+onValue(ref(db,"chats"),snapshot=>{
+chats=snapshot.val()||{};
+loadStudentOptions();
+loadStudentChat();
+});
+});
 
 </script>
 </body>
