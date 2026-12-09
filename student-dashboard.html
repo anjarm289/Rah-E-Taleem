@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard | Rah-e-Taleem</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f2f6fd;color:#10264d}
+:root{--navy:#062b60;--blue:#0866ed;--light:#eaf2ff}
+.layout{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+width:258px;background:linear-gradient(180deg,#062b60,#031b42);
+color:white;padding:18px 14px;position:fixed;
+height:100vh;overflow-y:auto;z-index:10;
+}
+.brand{text-align:center;padding:0 5px 22px;border-bottom:1px solid #ffffff20}
+.brand img{width:112px;height:112px;object-fit:contain;border-radius:50%;background:white}
+.brand h2{font-size:22px;margin-top:10px}
+.brand p{font-size:13px;margin-top:6px;color:#dce8ff}
+.menu{margin-top:20px}
+.menu a{
+display:flex;align-items:center;gap:15px;
+padding:14px 15px;margin-bottom:5px;
+border-radius:12px;color:white;text-decoration:none;
+font-size:15px;transition:.2s;
+}
+.menu a:hover,.menu a.active{background:#0870fa}
+.menu .ico{font-size:20px;width:24px;text-align:center}
+.menu .count{margin-left:auto;background:#ed273b;border-radius:20px;padding:3px 8px;font-size:12px}
+.logout{margin-top:20px!important;background:#e51d35!important}
+.copyright{text-align:center;font-size:12px;color:#b9c9e5;margin-top:22px;line-height:1.8}
+
+/* MAIN */
+.main{margin-left:258px;width:calc(100% - 258px);padding:0 25px 25px}
+.topbar{
+height:78px;background:white;display:flex;align-items:center;
+justify-content:space-between;padding:0 20px;
+margin:0 -25px 18px;box-shadow:0 2px 12px #00000008;
+}
+.topbar h2{font-size:23px;color:#092b60}
+.top-right{display:flex;align-items:center;gap:20px}
+.online{background:#d7f9e7;color:#008a50;padding:9px 17px;border-radius:25px;font-weight:bold}
+.profile-icon{background:#dceaff;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px}
+.toggle{display:none;font-size:26px;border:0;background:none;color:#092b60}
+
+/* WELCOME */
+.welcome{
+min-height:168px;border-radius:17px;
+background:linear-gradient(100deg,#c6e0ff,#eff6ff 65%,#b7d9ff);
+display:flex;align-items:center;padding:20px 25px;
+gap:22px;position:relative;overflow:hidden;
+}
+.avatar{
+width:115px;height:115px;border-radius:50%;
+background:linear-gradient(145deg,#fff,#9fc8fa);
+border:5px solid #fff;display:grid;place-items:center;
+font-size:55px;flex-shrink:0;
+}
+.welcome-info{z-index:1}
+.welcome h1{font-size:28px;color:#063579;margin-bottom:9px}
+.welcome p{font-size:16px;margin:7px 0;color:#142c54}
+.welcome-slogan{margin-left:auto;text-align:center;z-index:1}
+.welcome-slogan h2{font-family:Georgia,serif;font-size:35px;font-style:italic;color:#073b86}
+.welcome-slogan h3{font-family:Georgia,serif;font-size:27px;color:#c91936;font-style:italic}
+.cap{position:absolute;right:20px;bottom:-18px;font-size:105px;opacity:.12}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:20px 0}
+.stat{
+padding:23px 20px;border-radius:15px;color:white;
+display:flex;align-items:center;gap:17px;
+box-shadow:0 5px 12px #00000010;
+}
+.stat-icon{font-size:42px}
+.stat h2{font-size:27px;margin-bottom:5px}
+.stat p{font-size:14px;font-weight:bold}
+.s1{background:linear-gradient(120deg,#063b80,#0870d9)}
+.s2{background:linear-gradient(120deg,#00834c,#16b66b)}
+.s3{background:linear-gradient(120deg,#4310a8,#7015db)}
+.s4{background:linear-gradient(120deg,#ef7900,#ffac13)}
+
+/* PANELS */
+.columns{display:grid;grid-template-columns:1.65fr .9fr;gap:19px}
+.panel{
+background:white;border:1px solid #e2eafa;border-radius:16px;
+padding:20px;margin-bottom:18px;
+box-shadow:0 3px 12px #153d7510;
+}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px}
+.panel-head h2{font-size:21px;color:#082e68}
+.complete{background:#0870fa;color:white;padding:9px 15px;border-radius:25px;font-size:14px;font-weight:bold}
+.progress{height:15px;background:#dfe8f6;border-radius:20px;overflow:hidden}
+.progress div{height:100%;width:75%;background:#0870fa;border-radius:20px}
+.steps{display:flex;justify-content:space-between;text-align:center;margin-top:27px;position:relative}
+.steps:before{content:"";position:absolute;height:3px;background:#d5e1f3;top:17px;left:12%;right:12%}
+.step{z-index:1;flex:1}
+.circle{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;margin:auto auto 10px;background:#dce8f8;color:#123c79;font-weight:bold}
+.circle.done{background:#0eaa98;color:white}
+.circle.current{background:#0870fa;color:white}
+.step p{font-size:13px;font-weight:bold}
+
+/* QUICK ACCESS */
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quick{
+background:#edf3fc;border-radius:13px;padding:19px 8px;
+text-align:center;text-decoration:none;color:#102b5b;
+transition:.2s;border:1px solid transparent;
+}
+.quick:hover{background:#e1edff;border-color:#b5d2ff;transform:translateY(-2px)}
+.quick span{font-size:27px;display:block;margin-bottom:8px}
+.quick b{font-size:13px}
+
+/* PROFILE */
+.profile-content{display:flex;gap:17px;align-items:center}
+.profile-photo{
+width:125px;height:145px;border-radius:13px;background:#e0edff;
+display:grid;place-items:center;font-size:65px;flex-shrink:0
+}
+.profile-data h2{font-size:21px;margin-bottom:8px}
+.profile-data p{font-size:13px;margin:9px 0}
+.status{display:inline-block;background:#d9f8e7;color:#00864a;padding:5px 13px;border-radius:20px;font-size:12px;font-weight:bold}
+.edit{border:1px solid #91baff;background:#eff6ff;color:#0757be;border-radius:10px;padding:9px 13px;cursor:pointer}
+
+/* ACTIVITY */
+.activity-head{background:#064a9e;color:white;padding:14px 16px;border-radius:10px;margin:-20px -20px 15px;display:flex;justify-content:space-between}
+.activity-item{display:flex;gap:12px;margin:15px 0;align-items:flex-start}
+.dot{width:12px;height:12px;border-radius:50%;background:#13ae78;margin-top:4px;flex-shrink:0}
+.activity-item p{font-size:13px;line-height:1.6}
+.activity-item small{color:#6681aa}
+.tag{margin-left:auto;background:#d7f8e6;color:#00864a;padding:5px 10px;border-radius:20px;font-size:11px;white-space:nowrap}
+.pending{background:#fff0d6;color:#db8000}
+
+/* FOOTER BANNER */
+.footer-banner{
+background:linear-gradient(110deg,#052b60,#0755a4);
+border-radius:16px;color:white;padding:24px;
+display:flex;justify-content:space-between;align-items:center;gap:15px;
+margin-top:5px;
+}
+.footer-banner h2{font-size:25px}
+.footer-banner span{color:#ffcf26}
+.footer-banner p{margin-top:9px;font-size:14px}
+.footer-banner button{border:0;background:#ffc928;color:#082b5a;padding:14px 20px;border-radius:25px;font-weight:bold;cursor:pointer}
+
+/* MOBILE */
+@media(max-width:1050px){
+.stats{grid-template-columns:repeat(2,1fr)}
+.columns{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+.sidebar{transform:translateX(-100%);transition:.3s}
+.sidebar.show{transform:translateX(0)}
+.main{margin-left:0;width:100%;padding:0 13px 20px}
+.topbar{margin:0 -13px 15px;padding:0 14px;height:65px}
+.toggle{display:block}
+.topbar h2{font-size:18px}
+.online{font-size:12px;padding:7px 10px}
+.welcome{padding:16px;gap:12px;min-height:135px}
+.avatar{width:70px;height:70px;font-size:35px}
+.welcome h1{font-size:19px}
+.welcome p{font-size:12px}
+.welcome-slogan{display:none}
+.stats{gap:10px}
+.stat{padding:15px 10px;gap:9px}
+.stat-icon{font-size:28px}
+.stat h2{font-size:21px}
+.stat p{font-size:11px}
+.panel{padding:15px}
+.panel-head h2{font-size:17px}
+.quick-grid{grid-template-columns:repeat(2,1fr)}
+.steps p{font-size:10px}
+.profile-photo{width:90px;height:110px}
+.footer-banner{flex-wrap:wrap}
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+<div class="brand">
+<img src="Logo/logo.jpg" alt="Rah-e-Taleem Logo">
+<h2>RAH-E-TALEEM<br>FOUNDATION</h2>
+<p>Ek Kadam Taleem Ki Taraf</p>
+</div>
+
+<nav class="menu">
+<a href="#" class="active"><span class="ico">🏠</span>Dashboard</a>
+<a href="#applications"><span class="ico">📑</span>My Applications</a>
+<a href="#documents"><span class="ico">📁</span>My Documents</a>
+<a href="#payments"><span class="ico">💳</span>Fee & Payments</a>
+<a href="#appointment"><span class="ico">📅</span>Book Appointment</a>
+<a href="#support"><span class="ico">📞</span>Call Advisor</a>
+<a href="#support"><span class="ico">💬</span>Live Chat</a>
+<a href="#notifications"><span class="ico">🔔</span>Notifications <span class="count">2</span></a>
+<a href="#profile"><span class="ico">⚙️</span>Profile Settings</a>
+<a href="#support"><span class="ico">🎧</span>Help & Support</a>
+<a href="login.html" class="logout"><span class="ico">↪</span>Logout</a>
+</nav>
+
+<div class="copyright">
+© 2026 Rah-e-Taleem<br>All Rights Reserved.
+</div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<div class="topbar">
+<div style="display:flex;align-items:center;gap:15px">
+<button class="toggle" onclick="toggleMenu()">☰</button>
+<h2>┃ Student Dashboard</h2>
+</div>
+<div class="top-right">
+<span class="online">● Online</span>
+<span style="font-size:23px;cursor:pointer" onclick="alert('You have 2 demo notifications')">🔔</span>
+<div class="profile-icon">👤</div>
+</div>
+</div>
+
+<!-- WELCOME -->
+<section class="welcome">
+<div class="avatar">👨🏻‍🎓</div>
+<div class="welcome-info">
+<h1>Welcome, Md Anjar 👋</h1>
+<p><b>Student ID:</b> RT-2026-001</p>
+<p><b>Course:</b> BCA | University: Guru Kashi University</p>
+</div>
+<div class="welcome-slogan">
+<h2>Dream Big...</h2>
+<h3>Achieve More...</h3>
+</div>
+<div class="cap">🎓</div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+<div class="stat s1">
+<div class="stat-icon">🎓</div>
+<div><h2>01</h2><p>Applications</p></div>
+</div>
+<div class="stat s2">
+<div class="stat-icon">📂</div>
+<div><h2>06 / 08</h2><p>Documents</p></div>
+</div>
+<div class="stat s3">
+<div class="stat-icon">💳</div>
+<div><h2>₹5,000</h2><p>Payment (Demo)</p></div>
+</div>
+<div class="stat s4">
+<div class="stat-icon">🎧</div>
+<div><h2>03</h2><p>Support Requests</p></div>
+</div>
+</section>
+
+<div class="columns">
+
+<div class="left-column">
+
+<!-- ADMISSION PROGRESS -->
+<section class="panel" id="applications">
+<div class="panel-head">
+<h2>📊 Admission Progress</h2>
+<span class="complete">75% Complete</span>
+</div>
+<div class="progress"><div></div></div>
+<div class="steps">
+<div class="step">
+<div class="circle done">✓</div>
+<p>Registration</p>
+</div>
+<div class="step">
+<div class="circle done">✓</div>
+<p>Documents</p>
+</div>
+<div class="step">
+<div class="circle current">3</div>
+<p>Payment</p>
+</div>
+<div class="step">
+<div class="circle">4</div>
+<p>Confirmation</p>
+</div>
+</div>
+</section>
+
+<!-- QUICK ACCESS -->
+<section class="panel">
+<div class="panel-head"><h2>⚡ Quick Access</h2></div>
+<div class="quick-grid">
+<a class="quick" href="#applications"><span>📄</span><b>My Applications</b></a>
+<a class="quick" href="#documents"><span>📁</span><b>My Documents</b></a>
+<a class="quick" href="#payments"><span>💳</span><b>Fee & Payments</b></a>
+<a class="quick" href="#appointment"><span>📅</span><b>Book Appointment</b></a>
+<a class="quick" href="#support"><span>📞</span><b>Call Advisor</b></a>
+<a class="quick" href="#support"><span>💬</span><b>Live Chat</b></a>
+</div>
+</section>
+
+</div>
+
+<div class="right-column">
+
+<!-- PROFILE -->
+<section class="panel" id="profile">
+<div class="panel-head">
+<h2>👤 Your Profile</h2>
+<button class="edit" onclick="alert('Demo: Profile editing')">✎ Edit</button>
+</div>
+<div class="profile-content">
+<div class="profile-photo">👨🏻‍🎓</div>
+<div class="profile-data">
+<h2>Md Anjar</h2>
+<p>RT-2026-001</p>
+<span class="status">Active</span>
+<p>🎓 BCA</p>
+<p>🏛 Guru Kashi University</p>
+<p>📞 +91 9241974720</p>
+</div>
+</div>
+</section>
+
+<!-- ACTIVITY -->
+<section class="panel" id="notifications">
+<div class="activity-head">
+<b>◷ Recent Activity</b>
+<a href="#notifications" style="color:white;text-decoration:none">View All →</a>
+</div>
+<div class="activity-item">
+<div class="dot"></div>
+<div><p><b>Profile created successfully</b><br><small>08 Dec 2026, 10:30 AM</small></p></div>
+<span class="tag">Done</span>
+</div>
+<div class="activity-item">
+<div class="dot" style="background:orange"></div>
+<div><p><b>Documents verification in progress</b><br><small>08 Dec 2026, 11:15 AM</small></p></div>
+<span class="tag pending">Pending</span>
+</div>
+<div class="activity-item">
+<div class="dot" style="background:#0870fa"></div>
+<div><p><b>Admission confirmation (Expected)</b><br><small>Awaiting confirmation</small></p></div>
+<span class="tag pending">Pending</span>
+</div>
+</section>
+
+</div>
+</div>
+
+<!-- OTHER MODULE PLACEHOLDERS -->
+<section class="panel" id="documents">
+<div class="panel-head"><h2>📁 My Documents</h2></div>
+<p>Document upload and verification section will appear here.</p>
+</section>
+
+<section class="panel" id="payments">
+<div class="panel-head"><h2>💳 Fee & Payments</h2></div>
+<p>Payment history, pending fees and payment receipts will appear here.</p>
+</section>
+
+<section class="panel" id="appointment">
+<div class="panel-head"><h2>📅 Appointment</h2></div>
+<p>Book an appointment with your admission advisor.</p>
+</section>
+
+<section class="panel" id="support">
+<div class="panel-head"><h2>🎧 Student Support</h2></div>
+<p>Call and chat support options will appear here.</p>
+</section>
+
+<!-- FOOTER BANNER -->
+<section class="footer-banner">
+<div>
+<h2>RAH-E-TALEEM <span>FOUNDATION</span></h2>
+<p>Admission Guidance | Scholarship Support | Student Welfare</p>
+</div>
+<button onclick="window.open('https://wa.me/919241974720','_blank')">
+Contact Us →
+</button>
+</section>
+
+</main>
+</div>
+
+<script>
+function toggleMenu(){
+document.getElementById("sidebar").classList.toggle("show");
+}
+
+document.querySelectorAll(".menu a").forEach(link=>{
+link.addEventListener("click",function(){
+document.querySelectorAll(".menu a").forEach(a=>a.classList.remove("active"));
+this.classList.add("active");
+if(window.innerWidth<=700){
+document.getElementById("sidebar").classList.remove("show");
+}
+});
+});
+</script>
+
+</body>
+</html>
